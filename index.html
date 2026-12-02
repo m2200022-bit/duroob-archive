@@ -522,6 +522,17 @@ body.simple .adv{display:none!important}
   #printArea .page{box-shadow:none;animation:none;break-after:page;page-break-after:always}
   #printArea .page:last-child{break-after:auto;page-break-after:auto}
 }
+/* ── تحسينات الوضوح وسهولة الاستخدام (better-interface) ── */
+:root:not([data-theme=dark]){--mute:#5B6582}
+:root:not([data-theme=dark]) :is(.st-draft,.dft .todo){color:#8A5410}
+:root:not([data-theme=dark]) .st-issued{color:#137254}
+.warn-t{color:#8A5410}[data-theme=dark] .warn-t{color:var(--warn)}
+@media (max-width:900px){.searchbtn #srchIc{display:inline-flex!important}}
+@media (max-width:1250px){.grid2{grid-template-columns:minmax(0,1fr)}.grid2>*{min-width:0}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.sb .nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.sb .nav a{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles,.comp,.setgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.top{flex-wrap:wrap;row-gap:8px;padding:10px 14px}}
+@media (max-width:560px){.bkban{flex-wrap:wrap}.bkban>div[style*="flex:1"]{flex:1 1 calc(100% - 48px)!important}
+ body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){font-size:16px!important}}
 </style>
 </head>
 <body>
@@ -541,10 +552,10 @@ body.simple .adv{display:none!important}
     <header class="top">
       <h1 id="ttl"></h1><span class="crumb" id="crumb"></span>
       <button class="btn sm ghost" data-act="simple" id="simpleBtn" title="وضع مبسّط: يخفي الأدوات المتقدمة">✨ مبسّط</button>
-      <div class="uchip" id="uchip" data-act="lock" title="قفل النظام / تسجيل الخروج"></div>
+      <div class="uchip" id="uchip" data-act="lock" role="button" tabindex="0" aria-label="قفل النظام / تسجيل الخروج" title="قفل النظام / تسجيل الخروج"></div>
       <button class="btn sm ghost" data-act="reloadApp" title="تحديث النظام"><span id="rlBtn" style="display:flex"></span>تحديث</button>
       <button class="btn sm ghost" data-act="lock" title="تسجيل الخروج" style="color:var(--bad)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17-5-5 5-5"/><path d="M11 12h10"/></svg>خروج</button>
-      <div class="searchbtn" data-act="palette"><span id="srchIc"></span><span>ابحث في المخاطبات أو نفّذ أمراً…</span><kbd>Ctrl K</kbd></div>
+      <div class="searchbtn" data-act="palette" role="button" tabindex="0" aria-label="ابحث في المخاطبات أو نفّذ أمراً"><span id="srchIc"></span><span>ابحث في المخاطبات أو نفّذ أمراً…</span><kbd>Ctrl K</kbd></div>
     </header>
     <section class="view" id="view"></section>
   </main>
@@ -3424,7 +3435,7 @@ function viewHome(v){
  <div class="tiles" style="margin-bottom:22px">${Object.entries(TYPES).map(([t,m],i)=>`<div class="tile enter" style="--i:${i+3};--c:${m.c}" data-new="${t}">${tileIcon(t)}<div class="go">${ic('fwd')}</div><h4>${m.label}</h4><p>${m.desc}</p></div>`).join('')}</div>
  ${(()=>{const Dr=D.filter(d=>d.status==='draft'||d.status==='returned').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||b.updatedAt-a.updatedAt);if(!Dr.length)return '';
   return `<div class="card sect enter" style="--i:5;margin-bottom:20px"><h3>${ic('edit')}مسودات بانتظار الإكمال <span class="chip st-draft" style="margin-inline-start:6px">${Dr.length}</span><a data-kf="draft">عرض الكل ←</a></h3>
-  <div class="drafts">${Dr.slice(0,6).map(d=>{const p=docProgress(d);const m=TYPES[d.type];const old=(Date.now()-d.updatedAt)>7*864e5;return `<div class="dft" data-open="${d.id}"><div style="display:flex;gap:10px;align-items:center"><div class="tbadge" style="background:${m.g};width:36px;height:36px">${ic(m.icon)}</div><div style="flex:1;min-width:0"><b>${esc(docTitle(d))}</b><small>${m.short} • ${ago(d.updatedAt)}${d.status==='returned'?' • <span style="color:var(--bad)">مُرجَعة</span>':''}${old?' • <span style="color:var(--warn)">متوقفة منذ مدة</span>':''}${dueTag(d)}</small></div><span class="pct">${p}%</span></div>
+  <div class="drafts">${Dr.slice(0,6).map(d=>{const p=docProgress(d);const m=TYPES[d.type];const old=(Date.now()-d.updatedAt)>7*864e5;return `<div class="dft" data-open="${d.id}"><div style="display:flex;gap:10px;align-items:center"><div class="tbadge" style="background:${m.g};width:36px;height:36px">${ic(m.icon)}</div><div style="flex:1;min-width:0"><b>${esc(docTitle(d))}</b><small>${m.short} • ${ago(d.updatedAt)}${d.status==='returned'?' • <span style="color:var(--bad)">مُرجَعة</span>':''}${old?' • <span class="warn-t">متوقفة منذ مدة</span>':''}${dueTag(d)}</small></div><span class="pct">${p}%</span></div>
    <div class="pbar2"><i style="width:${p}%;background:${p>=80?'var(--ok)':p>=45?'var(--warn)':'var(--bad)'}"></i></div>${d.todo?`<div class="todo">${ic('clip')}${esc(d.todo)}</div>`:''}<span class="cont">متابعة الكتابة ←</span></div>`}).join('')}</div></div>`})()}
  <div class="grid2">
   <div class="card sect enter" style="--i:6"><h3>${ic('clock')}آخر المخاطبات<a data-go="archive">عرض الأرشيف ←</a></h3><div class="rec">${recent.map(d=>ritem(d)).join('')||'<div class="empty">لا توجد مخاطبات بعد</div>'}</div></div>
@@ -3538,7 +3549,7 @@ function viewCompose(v){
     <button class="btn icon adv" data-act="dupCur" title="تكرار">${ic('copy')}</button>
    </div>
    <div class="pscroll" id="pscroll"><div class="pages" id="pages"></div></div>
-   <div class="dock"><div class="qring" data-act="quality" id="qring" title="جاهزية المخاطبة"></div><span class="sep"></span><button class="btn icon ghost" data-act="zout">${ic('zout')}</button><b id="zlbl" style="min-width:44px;text-align:center;font-size:13px"></b><button class="btn icon ghost" data-act="zin">${ic('zin')}</button><button class="btn sm ghost" data-act="zfit">ملاءمة</button><span class="sep"></span><button class="btn sm ${APP.live!==false?'gold':'ghost'}" data-act="live" id="liveBtn" title="انقر على أي نص في الصفحة لتعديله مباشرة">${ic('edit')}تحرير على الصفحة</button><span class="sep"></span><span class="chip" id="pcount" style="background:var(--card2)"></span></div>
+   <div class="dock"><div class="qring" data-act="quality" id="qring" role="button" tabindex="0" aria-label="جاهزية المخاطبة" title="جاهزية المخاطبة"></div><span class="sep"></span><button class="btn icon ghost" data-act="zout">${ic('zout')}</button><b id="zlbl" style="min-width:44px;text-align:center;font-size:13px"></b><button class="btn icon ghost" data-act="zin">${ic('zin')}</button><button class="btn sm ghost" data-act="zfit">ملاءمة</button><span class="sep"></span><button class="btn sm ${APP.live!==false?'gold':'ghost'}" data-act="live" id="liveBtn" title="انقر على أي نص في الصفحة لتعديله مباشرة">${ic('edit')}تحرير على الصفحة</button><span class="sep"></span><span class="chip" id="pcount" style="background:var(--card2)"></span></div>
   </div>
  </div>`;
  buildForm();bindRibbon();refreshPreview(true);
@@ -4409,5 +4420,6 @@ document.execCommand('defaultParagraphSeparator',false,'p');
 boot();
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{if(APP.view==='compose')refreshPreview(true)});
 </script>
+<script>document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t&&t.matches&&t.matches('div[role=button][data-act]')){e.preventDefault();t.click();}});</script>
 </body>
 </html>
