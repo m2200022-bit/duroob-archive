@@ -534,6 +534,14 @@ body.simple .adv{display:none!important}
 @media (max-width:560px){.bkban{flex-wrap:wrap}.bkban>div[style*="flex:1"]{flex:1 1 calc(100% - 48px)!important}
  body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){font-size:16px!important}}
 </style>
+<style id="tabler-icons-css">
+/* أيقونات Tabler بدل الرموز التعبيرية */
+.tbi-w{display:inline-flex;vertical-align:-.16em;margin-inline-end:.35em;line-height:1}
+.tbi-w.tbi-solo{margin-inline-end:0}
+.tbi{width:1.15em;height:1.15em;flex:none}
+.tbi-dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--c);margin-inline-end:.4em;vertical-align:.06em}
+.tbi-dot.tbi-solo{margin-inline-end:0}
+</style>
 </head>
 <body>
 <div class="app">
@@ -4421,5 +4429,37 @@ boot();
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{if(APP.view==='compose')refreshPreview(true)});
 </script>
 <script>document.addEventListener("keydown",e=>{const t=e.target;if((e.key==="Enter"||e.key===" ")&&t&&t.matches&&t.matches('div[role=button][data-act]')){e.preventDefault();t.click();}});</script>
+<script id="tabler-icons">
+/* أيقونات Tabler (MIT) بدل الرموز التعبيرية في الواجهة — العرض فقط، النصوص المخزنة لا تتغير */
+(function(){
+var P={"alert-triangle": "<path d=\"M12 9v4\"/> <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/> <path d=\"M12 16h.01\"/>", "coin": "<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/> <path d=\"M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1\"/> <path d=\"M12 7v10\"/>", "sparkles": "<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>", "file-text": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/> <path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2\"/> <path d=\"M9 9l1 0\"/> <path d=\"M9 13l6 0\"/> <path d=\"M9 17l6 0\"/>"},M={"⚠": "alert-triangle", "📄": "file-text", "💰": "coin", "✨": "sparkles"},D={};
+var keys=Object.keys(M).concat(Object.keys(D)).sort(function(a,b){return b.length-a.length});
+var RE=new RegExp('^(\\s*)('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\\uFE0F?[ \\u00A0]?','u');
+var SKIP='textarea,input,select,option,script,style,noscript,svg,[contenteditable],[contenteditable] *,[data-no-icons],[data-no-icons] *';
+function svg(n){return '<svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+P[n]+'</svg>'}
+function fix(t){
+  var p=t.parentNode; if(!p||p.nodeType!==1||p.closest(SKIP))return;
+  var s=t.data, m=RE.exec(s); if(!m)return;
+  var e=m[2], rest=s.slice(m[0].length), el=document.createElement('span');
+  if(D[e]){el.className='tbi-dot';el.style.setProperty('--c',D[e]);}
+  else{var n=M[e]; if(e==='📲'&&/واتس/.test(rest+(p.textContent||'')))n='brand-whatsapp'; el.className='tbi-w'; el.innerHTML=svg(n);}
+  if(!rest.trim()) el.classList.add('tbi-solo');
+  p.insertBefore(el,t); t.data=(m[1]||'')+rest;
+}
+function walk(root){
+  if(root.nodeType===3){fix(root);return}
+  if(root.nodeType!==1&&root.nodeType!==11)return;
+  var w=document.createTreeWalker(root,4,null),a=[],n; while((n=w.nextNode()))a.push(n); a.forEach(fix);
+}
+var q=[],sched=false;
+function flush(){sched=false;var b=q;q=[];b.forEach(walk)}
+function run(){
+  walk(document.body);
+  new MutationObserver(function(ms){ms.forEach(function(m){ if(m.type==='characterData')q.push(m.target); else m.addedNodes.forEach(function(x){q.push(x)}) }); if(!sched){sched=true;requestAnimationFrame(flush)}})
+   .observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+if(document.body)run(); else document.addEventListener('DOMContentLoaded',run);
+})();
+</script>
 </body>
 </html>
